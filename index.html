@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Finanças Pessoais - Fluxo & Cartões</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f3f6fc;
+            padding: 24px 16px 48px 16px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header e cards totais */
+        .header {
+            margin-bottom: 28px;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #1e3c72, #2b4c7c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            color: #5b6e8c;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        .summary-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin: 24px 0 28px 0;
+        }
+
+        .card-summary {
+            background: white;
+            border-radius: 28px;
+            padding: 18px 22px;
+            flex: 1 1 200px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.03), 0 2px 4px rgba(0,0,0,0.05);
+            transition: 0.2s;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .card-summary h3 {
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #5c6f87;
+            margin-bottom: 12px;
+        }
+
+        .value {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #0f2b3d;
+        }
+
+        .value.positive {
+            color: #2b7e3a;
+        }
+
+        .value.negative {
+            color: #b91c1c;
+        }
+
+        /* Layout duplo responsivo */
+        .dashboard-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+        }
+
+        .col {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .card-modern {
+            background: white;
+            border-radius: 32px;
+            padding: 20px 18px;
+            margin-bottom: 28px;
+            box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.1);
+            border: 1px solid #eef2f9;
+            transition: all 0.2s;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 5px solid #2b6e9e;
+            padding-left: 14px;
+        }
+
+        /* meses em grid */
+        .months-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .month-badge {
+            background: #f8fafd;
+            border-radius: 60px;
+            padding: 8px 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid #e2e8f0;
+            font-size: 0.85rem;
+        }
+
+        .month-badge.active {
+            background: #1e4a76;
+            color: white;
+            border-color: #1e4a76;
+            box-shadow: 0 2px 8px rgba(30,74,118,0.2);
+        }
+
+        .month-badge:hover:not(.active) {
+            background: #eef3fc;
+            transform: translateY(-1px);
+        }
+
+        .month-detail {
+            margin-top: 16px;
+            background: #fafcff;
+            border-radius: 24px;
+            padding: 14px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 16px 0;
+            align-items: flex-end;
+        }
+
+        .input-field {
+            flex: 1;
+            min-width: 110px;
+        }
+
+        .input-field label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #4a5c7c;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 20px;
+            border: 1px solid #cfdfed;
+            background: white;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.15s;
+        }
+
+        input:focus, select:focus {
+            border-color: #2b6e9e;
+            box-shadow: 0 0 0 3px rgba(43,110,158,0.1);
+        }
+
+        button {
+            background: #1e4a76;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.15s;
+            font-size: 0.8rem;
+        }
+
+        button.small {
+            background: #eef2ff;
+            color: #1f3a5f;
+            border: 1px solid #cbddee;
+        }
+
+        button.danger {
+            background: #fee2e2;
+            color: #aa1e1e;
+        }
+
+        button:hover {
+            filter: brightness(0.96);
+            transform: translateY(-1px);
+        }
+
+        .expense-list {
+            margin-top: 18px;
+            max-height: 260px;
+            overflow-y: auto;
+        }
+
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eef2f8;
+        }
+
+        .expense-detail {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .expense-cat {
+            background: #eef3fc;
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .credit-card-block {
+            margin-top: 24px;
+            border-top: 1px solid #e2edf7;
+            padding-top: 20px;
+        }
+
+        .card-item {
+            background: #ffffffd9;
+            border-radius: 24px;
+            margin-bottom: 16px;
+            padding: 16px;
+            border: 1px solid #e9f0f5;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .bill-value {
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        hr {
+            margin: 14px 0;
+            border-color: #ecf3f9;
+        }
+
+        .balance-annual {
+            background: linear-gradient(120deg, #f1f9fe, white);
+            border-radius: 28px;
+            padding: 14px;
+        }
+
+        .annual-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .annual-table td, .annual-table th {
+            padding: 10px 6px;
+            border-bottom: 1px solid #dee9f2;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.7rem;
+            color: #7c8ba0;
+        }
+
+        /* ===== BOTÃO DE DOAÇÃO ESTILOSO ===== */
+        .donate-btn-container {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            z-index: 1000;
+        }
+
+        .donate-btn {
+            background: linear-gradient(135deg, #00D4FF, #0066FF);
+            border: none;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,102,255,0.4), 0 0 0 5px rgba(0,212,255,0.2);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            animation: float 2.5s infinite ease-in-out;
+        }
+
+        .donate-btn::before {
+            content: "❤️";
+            font-size: 34px;
+            transition: transform 0.2s;
+        }
+
+        .donate-btn:hover::before {
+            transform: scale(1.15);
+        }
+
+        .donate-btn:hover {
+            transform: scale(1.08) rotate(3deg);
+            box-shadow: 0 15px 35px rgba(0,102,255,0.6);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Overlay e Popup estilo Premium */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(12px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .popup-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .popup-card {
+            background: linear-gradient(145deg, #ffffff, #fff8f0);
+            max-width: 480px;
+            width: 90%;
+            border-radius: 56px;
+            padding: 36px 30px;
+            text-align: center;
+            box-shadow: 0 35px 55px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,215,0,0.3);
+            transform: scale(0.85);
+            transition: transform 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+            border: 1px solid rgba(255,200,100,0.5);
+        }
+
+        .popup-overlay.active .popup-card {
+            transform: scale(1);
+        }
+
+        .popup-icon {
+            font-size: 70px;
+            margin-bottom: 20px;
+            display: inline-block;
+            background: linear-gradient(135deg, #ffecd2, #ffd6a5);
+            padding: 18px;
+            border-radius: 100px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .popup-card h2 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #c0681e, #f5a623);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .popup-card p {
+            color: #4a3b2a;
+            margin-bottom: 18px;
+            line-height: 1.5;
+            font-size: 1rem;
+        }
+
+        .pix-qrcode-area {
+            background: white;
+            border-radius: 28px;
+            padding: 16px;
+            margin: 15px 0;
+            border: 2px dashed #ffb347;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pix-code {
+            font-family: monospace;
+            background: #f5f0e8;
+            padding: 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            word-break: break-all;
+            margin: 10px 0;
+            font-weight: 600;
+            color: #1e4a76;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-copy-pix {
+            background: #00a86b;
+            margin-top: 6px;
+            padding: 10px 24px;
+            font-size: 0.9rem;
+        }
+
+        .popup-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-donate-pix {
+            background: linear-gradient(95deg, #00b894, #009432);
+            padding: 14px 28px;
+            font-size: 1rem;
+            border-radius: 60px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(0,180,100,0.3);
+        }
+
+        .btn-close-popup {
+            background: #e2e8f0;
+            color: #2d3748;
+            padding: 12px 24px;
+            border-radius: 60px;
+        }
+
+        .btn-donate-pix:hover, .btn-close-popup:hover {
+            transform: translateY(-2px);
+            filter: brightness(0.96);
+        }
+
+        .heart-note {
+            margin-top: 20px;
+            font-size: 0.75rem;
+            color: #c28b3e;
+            font-weight: 500;
+        }
+
+        .support-note {
+            background: #fef3e2;
+            border-radius: 30px;
+            padding: 8px;
+            font-size: 0.7rem;
+            color: #a1621a;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>💰 Orçamento Livre</h1>
+        <div class="sub">Fluxo mensal + controle de cartões de crédito</div>
+    </div>
+
+    <div class="summary-cards" id="summaryCards">
+        <div class="card-summary"><h3>💰 Receita Total (ano)</h3><div class="value" id="totalReceitaAnual">R$ 0</div></div>
+        <div class="card-summary"><h3>📉 Despesa Total (ano)</h3><div class="value negative" id="totalDespesaAnual">R$ 0</div></div>
+        <div class="card-summary"><h3>⚖️ Saldo Líquido</h3><div class="value" id="saldoAnual">R$ 0</div></div>
+        <div class="card-summary"><h3>💳 Fatura Cartões (mês atual)</h3><div class="value" id="faturaMesAtual">R$ 0</div></div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- COLUNA ESQUERDA: MESES E GASTOS -->
+        <div class="col">
+            <div class="card-modern">
+                <div class="card-title">📆 Meses do Ano</div>
+                <div class="months-grid" id="monthsContainer"></div>
+                <div id="monthDetailPanel">
+                    <!-- detalhes do mês selecionado -->
+                </div>
+            </div>
+
+            <div class="card-modern">
+                <div class="card-title">➕ Adicionar movimentação</div>
+                <div class="input-group">
+                    <div class="input-field"><label>Descrição</label><input type="text" id="descGasto" placeholder="Ex: Salário, compras"></div>
+                    <div class="input-field"><label>Valor (R$)</label><input type="number" id="valorGasto" step="0.01" placeholder="0.00"></div>
+                    <div class="input-field"><label>Tipo</label><select id="tipoGasto"><option value="receita">💰 Receita</option><option value="despesa">📉 Despesa</option></select></div>
+                    <div><button id="addMovimentoBtn" style="margin-top: 20px;">+ Adicionar</button></div>
+                </div>
+                <div class="expense-list" id="movimentacoesList"></div>
+            </div>
+        </div>
+
+        <!-- COLUNA DIREITA: CARTÕES E BALANÇO ANUAL -->
+        <div class="col">
+            <div class="card-modern">
+                <div class="card-title">💳 Cartões de Crédito</div>
+                <div id="cardsContainer"></div>
+                <div class="credit-card-block">
+                    <div class="flex-between" style="margin-bottom: 12px;">
+                        <strong>➕ Novo cartão</strong>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="newCardName" placeholder="Nome do cartão" style="width: 130px;">
+                            <button id="addCardBtn">Adicionar</button>
+                        </div>
+                    </div>
+                    <div id="cardFormArea"></div>
+                </div>
+            </div>
+
+            <div class="card-modern">
+                <div class="card-title">📊 Balanço Anual (receitas x despesas)</div>
+                <div class="balance-annual">
+                    <table class="annual-table" id="annualTable">
+                        <thead><tr><th>Mês</th><th>Receitas</th><th>Despesas</th><th>Saldo</th></tr></thead>
+                        <tbody id="annualTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>Dados salvos automaticamente no navegador ✔️ | Clique no mês para gerenciar entradas/saídas</footer>
+</div>
+
+<!-- Botão estiloso de doação -->
+<div class="donate-btn-container">
+    <button class="donate-btn" id="openDonatePopup" aria-label="Apoiar o criador"></button>
+</div>
+
+<!-- Popup / Modal de Donativo com PIX -->
+<div class="popup-overlay" id="donatePopupOverlay">
+    <div class="popup-card">
+        <div class="popup-icon">💖</div>
+        <h2>Ajude o projeto a crescer!</h2>
+        <p>Seu apoio mantém o <strong>Orçamento Livre</strong> gratuito, sem anúncios e sempre evoluindo. Qualquer contribuição via PIX é muito valiosa! 💙</p>
+        
+        <div class="pix-qrcode-area">
+            <div style="font-weight: 600; margin-bottom: 8px;">✨ Chave PIX do Fundador:</div>
+            <div class="pix-code" id="pixKeyDisplay">c28aa976-2d51-4c72-93f6-41a592bd6096</div>
+            <button id="copyPixBtn" class="btn-copy-pix">📋 Copiar chave PIX</button>
+            <div class="support-note" style="margin-top: 10px;">👉 Após copiar, abra seu app do banco, cole no PIX e doe qualquer valor. Sua generosidade mantém o app vivo!</div>
+        </div>
+        
+        <div class="popup-buttons">
+            <button id="confirmDonateBtn" class="btn-donate-pix">
+                🏦 Abrir app do banco (PIX)
+            </button>
+            <button id="closeDonatePopup" class="btn-close-popup">
+                ✨ Mais tarde
+            </button>
+        </div>
+        <div class="heart-note">❤️ Sua doação é um gesto de gratidão que incentiva o fundador!</div>
+    </div>
+</div>
+
+<script>
+    // ---------- Estrutura de dados ----------
+    const MESES_NOMES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+    
+    let mesesData = [];
+    let creditCards = []; 
+    let currentMonth = new Date().getMonth(); 
+    
+    // Load / Save LocalStorage
+    function loadData() {
+        const savedMeses = localStorage.getItem("fin_meses_data");
+        if(savedMeses) {
+            mesesData = JSON.parse(savedMeses);
+        } else {
+            for(let i=0;i<12;i++) {
+                mesesData.push({ receitas: [], despesas: [] });
+            }
+        }
+        
+        const savedCards = localStorage.getItem("fin_credit_cards");
+        if(savedCards) {
+            creditCards = JSON.parse(savedCards);
+        } else {
+            creditCards = [];
+        }
+        
+        for(let card of creditCards) {
+            if(!card.faturas || card.faturas.length !== 12) {
+                let newFaturas = Array(12).fill(0);
+                if(card.faturas && Array.isArray(card.faturas)) {
+                    for(let i=0;i<Math.min(card.faturas.length,12);i++) newFaturas[i] = card.faturas[i];
+                }
+                card.faturas = newFaturas;
+            }
+        }
+    }
+    
+    function saveData() {
+        localStorage.setItem("fin_meses_data", JSON.stringify(mesesData));
+        localStorage.setItem("fin_credit_cards", JSON.stringify(creditCards));
+    }
+    
+    function getReceitasMes(mesIndex) {
+        return mesesData[mesIndex].receitas.reduce((acc,item)=> acc+item.valor,0);
+    }
+    function getDespesasMes(mesIndex) {
+        return mesesData[mesIndex].despesas.reduce((acc,item)=> acc+item.valor,0);
+    }
+    
+    function getTotalReceitasAnual() {
+        let total=0;
+        for(let i=0;i<12;i++) total+=getReceitasMes(i);
+        return total;
+    }
+    function getTotalDespesasAnual() {
+        let total=0;
+        for(let i=0;i<12;i++) total+=getDespesasMes(i);
+        return total;
+    }
+    
+    function getFaturaCartoesMes(mesIndex) {
+        let total = 0;
+        for(let card of creditCards) {
+            total += (card.faturas[mesIndex] || 0);
+        }
+        return total;
+    }
+    
+    function renderAll() {
+        renderMonthsGrid();
+        renderCurrentMonthDetail();
+        renderCardsList();
+        renderAnnualBalance();
+        updateSummaryCards();
+        saveData();
+    }
+    
+    function renderMonthsGrid() {
+        const container = document.getElementById("monthsContainer");
+        container.innerHTML = "";
+        MESES_NOMES.forEach((nome, idx) => {
+            const badge = document.createElement("div");
+            badge.className = "month-badge" + (currentMonth === idx ? " active" : "");
+            badge.innerText = nome;
+            badge.addEventListener("click", () => {
+                currentMonth = idx;
+                renderAll();
+            });
+            container.appendChild(badge);
+        });
+    }
+    
+    function renderCurrentMonthDetail() {
+        const panel = document.getElementById("monthDetailPanel");
+        const mesNome = MESES_NOMES[currentMonth];
+        const receitas = mesesData[currentMonth].receitas;
+        const despesas = mesesData[currentMonth].despesas;
+        const totalReceitas = getReceitasMes(currentMonth);
+        const totalDespesas = getDespesasMes(currentMonth);
+        const saldo = totalReceitas - totalDespesas;
+        
+        panel.innerHTML = `
+            <div class="month-detail">
+                <div class="flex-between"><strong>📌 ${mesNome}</strong> 
+                    <span>💰 Receitas: R$ ${totalReceitas.toFixed(2)} &nbsp;|&nbsp; 📉 Desp: R$ ${totalDespesas.toFixed(2)} &nbsp;|&nbsp; ⚖️ Saldo: <span style="color:${saldo>=0?'#2b7e3a':'#b91c1c'}">R$ ${saldo.toFixed(2)}</span></span>
+                </div>
+                <div style="margin-top: 12px;"><strong>📋 Lançamentos do mês</strong></div>
+                <div id="currentMovementsList"></div>
+            </div>
+        `;
+        const movListDiv = panel.querySelector("#currentMovementsList");
+        const allItems = [...receitas.map(r => ({...r, tipo: "receita", desc: r.desc, valor: r.valor, id: r.id})),
+                          ...despesas.map(d => ({...d, tipo: "despesa", desc: d.desc, valor: d.valor, id: d.id}))];
+        allItems.sort((a,b)=> b.id - a.id);
+        if(allItems.length === 0) {
+            movListDiv.innerHTML = "<div style='padding:10px; text-align:center;color:gray;'>Nenhum movimento. Adicione abaixo 👇</div>";
+        } else {
+            movListDiv.innerHTML = allItems.map(item => `
+                <div class="expense-item">
+                    <div><strong>${item.desc}</strong> <span class="expense-cat">${item.tipo === 'receita' ? 'Receita' : 'Despesa'}</span></div>
+                    <div style="display: flex; gap: 12px; align-items:center;">
+                        <span style="font-weight:600; color:${item.tipo==='receita'?'#2b7e3a':'#b91c1c'}">R$ ${item.valor.toFixed(2)}</span>
+                        <button class="small" data-id="${item.id}" data-tipo="${item.tipo}" style="background:#f0f2f5; padding:4px 12px;">🗑️</button>
+                    </div>
+                </div>
+            `).join("");
+            movListDiv.querySelectorAll("button[data-id]").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = parseInt(btn.dataset.id);
+                    const tipo = btn.dataset.tipo;
+                    if(tipo === "receita") {
+                        mesesData[currentMonth].receitas = mesesData[currentMonth].receitas.filter(r => r.id !== id);
+                    } else {
+                        mesesData[currentMonth].despesas = mesesData[currentMonth].despesas.filter(d => d.id !== id);
+                    }
+                    renderAll();
+                });
+            });
+        }
+        renderMovimentacoesListGlobal();
+    }
+    
+    function renderMovimentacoesListGlobal() {
+        const listContainer = document.getElementById("movimentacoesList");
+        const allMovs = [];
+        for(let i=0;i<12;i++) {
+            mesesData[i].receitas.forEach(r => allMovs.push({mes:i, tipo:"receita", ...r}));
+            mesesData[i].despesas.forEach(d => allMovs.push({mes:i, tipo:"despesa", ...d}));
+        }
+        allMovs.sort((a,b)=>b.id - a.id);
+        if(allMovs.length===0){
+            listContainer.innerHTML = "<div style='padding:16px;text-align:center'>Nenhum registro ainda</div>";
+            return;
+        }
+        listContainer.innerHTML = allMovs.slice(0,12).map(m => `
+            <div class="expense-item" style="font-size:0.8rem">
+                <div><strong>${MESES_NOMES[m.mes]}</strong> - ${m.desc}</div>
+                <div><span style="color:${m.tipo==='receita'?'green':'#b91c1c'}">R$ ${m.valor.toFixed(2)}</span></div>
+            </div>
+        `).join("");
+    }
+    
+    function addMovimentacao(desc, valor, tipo) {
+        if(!desc.trim() || isNaN(valor) || valor<=0) {
+            alert("Preencha descrição e valor positivo.");
+            return false;
+        }
+        const newId = Date.now() + Math.random()*10000;
+        const item = { desc: desc.trim(), valor: parseFloat(valor), id: newId };
+        if(tipo === "receita") {
+            mesesData[currentMonth].receitas.push(item);
+        } else {
+            mesesData[currentMonth].despesas.push(item);
+        }
+        renderAll();
+        return true;
+    }
+    
+    function renderCardsList() {
+        const container = document.getElementById("cardsContainer");
+        if(creditCards.length === 0) {
+            container.innerHTML = "<div style='padding:12px;background:#fafafa;border-radius:24px;text-align:center'>Nenhum cartão cadastrado. Adicione um acima.</div>";
+        } else {
+            container.innerHTML = creditCards.map((card, idx) => `
+                <div class="card-item">
+                    <div class="flex-between"><strong>💳 ${card.nome}</strong>
+                        <button class="small danger" data-cardid="${card.id}" id="delCardBtn_${card.id}" style="background:#fbe9e9;color:#a00">Remover cartão</button>
+                    </div>
+                    <div style="margin-top: 12px;">
+                        <div style="font-size:0.75rem; font-weight:500;">Lançar fatura para o mês atual (${MESES_NOMES[currentMonth]}):</div>
+                        <div style="display: flex; gap: 8px; margin-top: 6px;">
+                            <input type="number" id="faturaVal_${card.id}" step="0.01" placeholder="Valor fatura" style="width:120px;">
+                            <button data-cardid="${card.id}" id="setFaturaBtn_${card.id}" class="small">Definir fatura mês atual</button>
+                        </div>
+                        <div style="margin-top: 12px; background:#f8fafc; border-radius:20px; padding:10px;">
+                            <strong>📅 Faturas mensais</strong>
+                            <div style="display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-top:8px;">
+                                ${MESES_NOMES.map((nomeMes, mesIdx) => `
+                                    <div style="font-size:0.7rem; background:white; border-radius:14px; padding:6px; text-align:center;">
+                                        ${nomeMes.substring(0,3)}<br>
+                                        <span style="font-weight:bold;">R$ ${(card.faturas[mesIdx] || 0).toFixed(2)}</span>
+                                        <div><button class="small resetFatura" data-cardidx="${idx}" data-mes="${mesIdx}" style="font-size:0.6rem;padding:2px 8px;">✏️ zerar</button></div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+            creditCards.forEach(card => {
+                const delBtn = document.getElementById(`delCardBtn_${card.id}`);
+                if(delBtn) delBtn.onclick = () => { removeCardById(card.id); };
+                const setBtn = document.getElementById(`setFaturaBtn_${card.id}`);
+                if(setBtn) setBtn.onclick = () => {
+                    const inputVal = document.getElementById(`faturaVal_${card.id}`);
+                    let val = parseFloat(inputVal.value);
+                    if(isNaN(val)) val = 0;
+                    card.faturas[currentMonth] = val;
+                    saveData();
+                    renderAll();
+                };
+            });
+            document.querySelectorAll(".resetFatura").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const cardIdx = parseInt(btn.dataset.cardidx);
+                    const mesIdx = parseInt(btn.dataset.mes);
+                    if(creditCards[cardIdx]) {
+                        creditCards[cardIdx].faturas[mesIdx] = 0;
+                        saveData();
+                        renderAll();
+                    }
+                });
+            });
+        }
+    }
+    
+    function removeCardById(cardId) {
+        creditCards = creditCards.filter(c => c.id !== cardId);
+        renderAll();
+    }
+    
+    function addNewCard(nome) {
+        if(!nome.trim()) return alert("Digite um nome para o cartão");
+        const newId = Date.now();
+        const faturas = Array(12).fill(0);
+        creditCards.push({ id: newId, nome: nome.trim(), faturas });
+        renderAll();
+    }
+    
+    function renderAnnualBalance() {
+        const tbody = document.getElementById("annualTableBody");
+        let html = "";
+        for(let i=0;i<12;i++) {
+            const receita = getReceitasMes(i);
+            const despesa = getDespesasMes(i);
+            const saldo = receita - despesa;
+            html += `<tr><td><strong>${MESES_NOMES[i]}</strong></td><td class="text-right">R$ ${receita.toFixed(2)}</td><td class="text-right">R$ ${despesa.toFixed(2)}</td><td class="text-right" style="color:${saldo>=0?'#2b7e3a':'#b91c1c'}">R$ ${saldo.toFixed(2)}</td></tr>`;
+        }
+        tbody.innerHTML = html;
+    }
+    
+    function updateSummaryCards() {
+        const totalRec = getTotalReceitasAnual();
+        const totalDesp = getTotalDespesasAnual();
+        const saldoAnual = totalRec - totalDesp;
+        const faturaAtual = getFaturaCartoesMes(currentMonth);
+        document.getElementById("totalReceitaAnual").innerText = `R$ ${totalRec.toFixed(2)}`;
+        document.getElementById("totalDespesaAnual").innerText = `R$ ${totalDesp.toFixed(2)}`;
+        document.getElementById("saldoAnual").innerHTML = `R$ ${saldoAnual.toFixed(2)}`;
+        const saldoElem = document.getElementById("saldoAnual");
+        saldoElem.className = `value ${saldoAnual>=0?'positive':'negative'}`;
+        document.getElementById("faturaMesAtual").innerHTML = `R$ ${faturaAtual.toFixed(2)}`;
+    }
+    
+    // DOAÇÃO com a chave PIX fornecida
+    function initDonationPopup() {
+        const openBtn = document.getElementById("openDonatePopup");
+        const overlay = document.getElementById("donatePopupOverlay");
+        const closeBtn = document.getElementById("closeDonatePopup");
+        const confirmBtn = document.getElementById("confirmDonateBtn");
+        const copyBtn = document.getElementById("copyPixBtn");
+        const pixKeySpan = document.getElementById("pixKeyDisplay");
+        
+        // Chave PIX do fundador (conforme solicitado)
+        const PIX_KEY = "c28aa976-2d51-4c72-93f6-41a592bd6096";
+        pixKeySpan.innerText = PIX_KEY;
+        
+        function openPopup() { overlay.classList.add("active"); }
+        function closePopup() { overlay.classList.remove("active"); }
+        
+        openBtn.addEventListener("click", openPopup);
+        closeBtn.addEventListener("click", closePopup);
+        
+        confirmBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(PIX_KEY).then(() => {
+                alert("✅ Chave PIX copiada! Agora abra o app do seu banco, cole no campo PIX e faça a doação. 💙");
+                closePopup();
+            }).catch(() => {
+                alert("Copie manualmente a chave: " + PIX_KEY);
+            });
+        });
+        
+        copyBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(PIX_KEY).then(() => {
+                alert("✅ Chave PIX copiada com sucesso! 🎉 Agora cole no app do seu banco para doar.");
+            }).catch(() => alert("Não foi possível copiar, copie manualmente."));
+        });
+        
+        overlay.addEventListener("click", (e) => {
+            if(e.target === overlay) closePopup();
+        });
+    }
+    
+    function bindGlobalEvents() {
+        const addMovBtn = document.getElementById("addMovimentoBtn");
+        addMovBtn.addEventListener("click", () => {
+            const desc = document.getElementById("descGasto").value;
+            const valor = parseFloat(document.getElementById("valorGasto").value);
+            const tipo = document.getElementById("tipoGasto").value;
+            if(addMovimentacao(desc, valor, tipo)) {
+                document.getElementById("descGasto").value = "";
+                document.getElementById("valorGasto").value = "";
+            }
+        });
+        
+        const addCardBtn = document.getElementById("addCardBtn");
+        addCardBtn.addEventListener("click", () => {
+            const nome = document.getElementById("newCardName").value;
+            addNewCard(nome);
+            document.getElementById("newCardName").value = "";
+        });
+    }
+    
+    function init() {
+        loadData();
+        bindGlobalEvents();
+        renderAll();
+        initDonationPopup();
+    }
+    
+    init();
+</script>
+</body>
+</html>
